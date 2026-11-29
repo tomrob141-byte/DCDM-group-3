@@ -1,0 +1,256 @@
+
+CREATE DATABASE IF NOT EXISTS group3;
+USE group3;
+
+
+-- REFERENCE TABLES
+
+CREATE TABLE IF NOT EXISTS `parameter` (
+    parameter_id VARCHAR(255) NOT NULL,
+    name VARCHAR(255) NOT NULL,
+    description VARCHAR(255) NOT NULL,
+    PRIMARY KEY (parameter_id)
+)
+
+CREATE TABLE IF NOT EXISTS `procedure` (
+    procedure_id INTEGER NOT NULL,
+    name VARCHAR(255) NOT NULL,
+    description VARCHAR(255) NOT NULL,
+    isMandatory BOOLEAN NOT NULL,
+    impcParameterOrigId VARCHAR(255) NOT NULL,
+    PRIMARY KEY (procedure_id)
+)
+
+CREATE TABLE IF NOT EXISTS strain (
+    strain_id INTEGER NOT NULL AUTO_INCREMENT,
+    strain_name VARCHAR(255) NOT NULL,
+    PRIMARY KEY (strain_id)
+)
+
+CREATE TABLE IF NOT EXISTS lifestage (
+    life_stage_id INTEGER NOT NULL AUTO_INCREMENT,
+    life_stage_name VARCHAR(255) NOT NULL,
+    PRIMARY KEY (life_stage_id)
+)
+
+CREATE TABLE IF NOT EXISTS mouse_gene (
+    gene_accession_id VARCHAR(255) NOT NULL,
+    gene_symbol VARCHAR(255) NOT NULL,
+    PRIMARY KEY (gene_accession_id),
+    UNIQUE KEY uq_mouse_gene_symbol (gene_symbol)
+)
+
+CREATE TABLE IF NOT EXISTS human_gene (
+    HGNC_id VARCHAR(255) NOT NULL,
+    human_symbol VARCHAR(255) NOT NULL,
+    human_name VARCHAR(255) NOT NULL,
+    gene_accession_id VARCHAR(255) NOT NULL,
+    PRIMARY KEY (HGNC_id),
+    CONSTRAINT fk_human_gene_mouse_gene
+        FOREIGN KEY (gene_accession_id)
+        REFERENCES mouse_gene (gene_accession_id)
+)
+
+CREATE TABLE IF NOT EXISTS allele (
+    allele_symbol VARCHAR(255) NOT NULL,
+    gene_accession_id VARCHAR(255),
+    PRIMARY KEY (allele_symbol),
+    CONSTRAINT fk_allele_mouse_gene
+        FOREIGN KEY (gene_accession_id)
+        REFERENCES mouse_gene (gene_accession_id)
+)
+
+CREATE TABLE IF NOT EXISTS tissue (
+    tissue_id INTEGER NOT NULL AUTO_INCREMENT,
+    tissue_name VARCHAR(255) NOT NULL,
+    PRIMARY KEY (tissue_id)
+)
+
+CREATE TABLE IF NOT EXISTS expression (
+    expression_id INTEGER NOT NULL AUTO_INCREMENT,
+    expression_type VARCHAR(255) NOT NULL,
+    PRIMARY KEY (expression_id)
+)
+
+CREATE TABLE IF NOT EXISTS disease (
+    DO_id VARCHAR(255) NOT NULL,
+    DO_term VARCHAR(255) NOT NULL,
+    PRIMARY KEY (DO_id)
+)
+
+
+-- ANALYSIS TABLE
+
+CREATE TABLE IF NOT EXISTS analysis (
+    analysis_id VARCHAR(255) NOT NULL,
+    gene_accession_id VARCHAR(255) NOT NULL,
+    allele_symbol VARCHAR(255) NOT NULL,
+    parameter_stable_id VARCHAR(255) NOT NULL,
+    p_value FLOAT NOT NULL,
+    lacz_id VARCHAR(255) NOT NULL,
+    strain_id INTEGER NOT NULL,
+    life_stage_id INTEGER NOT NULL,
+
+    PRIMARY KEY (analysis_id),
+
+    CONSTRAINT fk_analysis_mouse_gene
+        FOREIGN KEY (gene_accession_id)
+        REFERENCES mouse_gene (gene_accession_id),
+
+    CONSTRAINT fk_analysis_allele
+        FOREIGN KEY (allele_symbol)
+        REFERENCES allele (allele_symbol),
+
+    CONSTRAINT fk_analysis_parameter
+        FOREIGN KEY (parameter_stable_id)
+        REFERENCES `parameter` (parameter_id),
+
+    CONSTRAINT fk_analysis_strain
+        FOREIGN KEY (strain_id)
+        REFERENCES strain (strain_id),
+
+    CONSTRAINT fk_analysis_lifestage
+        FOREIGN KEY (life_stage_id)
+        REFERENCES lifestage (life_stage_id)
+)
+
+-- LACZ EXPRESSION
+
+CREATE TABLE IF NOT EXISTS analysis_lacz (
+    analysis_id VARCHAR(255) NOT NULL,
+    tissue_id INTEGER NOT NULL,
+    expression_id INTEGER NOT NULL,
+
+    PRIMARY KEY (analysis_id, tissue_id),
+
+    CONSTRAINT fk_lacz_analysis
+        FOREIGN KEY (analysis_id)
+        REFERENCES analysis (analysis_id),
+
+    CONSTRAINT fk_lacz_tissue
+        FOREIGN KEY (tissue_id)
+        REFERENCES tissue (tissue_id),
+
+    CONSTRAINT fk_lacz_expression
+        FOREIGN KEY (expression_id)
+        REFERENCES expression (expression_id)
+)
+
+-- HUMAN GENE / DISEASE RELATIONSHIPS
+
+
+CREATE TABLE IF NOT EXISTS gene_disease (
+    HGNC_id VARCHAR(255) NOT NULL,
+    DOID VARCHAR(255) NOT NULL,
+
+    PRIMARY KEY (HGNC_id, DOID),
+
+    CONSTRAINT fk_gene_disease_human_gene
+        FOREIGN KEY (HGNC_id)
+        REFERENCES human_gene (HGNC_id),
+
+    CONSTRAINT fk_gene_disease_disease
+        FOREIGN KEY (DOID)
+        REFERENCES disease (DO_id)
+)
+
+CREATE TABLE IF NOT EXISTS disease_genotype (
+    genotype_id VARCHAR(255) NOT NULL,
+    HGNC_id VARCHAR(255) NOT NULL,
+    DO_id VARCHAR(255) NOT NULL,
+
+    PRIMARY KEY (genotype_id),
+
+    CONSTRAINT fk_genotype_human_gene
+        FOREIGN KEY (HGNC_id)
+        REFERENCES human_gene (HGNC_id),
+
+    CONSTRAINT fk_genotype_disease
+        FOREIGN KEY (DO_id)
+        REFERENCES disease (DO_id)
+)
+
+-- PARAMETER GROUPS
+
+CREATE TABLE IF NOT EXISTS parameter_group_details (
+    group_id INTEGER NOT NULL AUTO_INCREMENT,
+    group_name VARCHAR(255) NOT NULL,
+    description VARCHAR(255) NOT NULL,
+
+    PRIMARY KEY (group_id)
+)
+
+CREATE TABLE IF NOT EXISTS parameter_groups (
+    group_id INTEGER NOT NULL,
+    parameter_id VARCHAR(255) NOT NULL,
+
+    PRIMARY KEY (group_id, parameter_id),
+
+    CONSTRAINT fk_parameter_groups_details
+        FOREIGN KEY (group_id)
+        REFERENCES parameter_group_details (group_id),
+
+    CONSTRAINT fk_parameter_groups_parameter
+        FOREIGN KEY (parameter_id)
+        REFERENCES `parameter` (parameter_id)
+)
+
+-- PROCEDURE / PARAMETER RELATIONSHIP
+
+CREATE TABLE IF NOT EXISTS procedure_parameter (
+    parameter_id VARCHAR(255) NOT NULL,
+    procedure_id INTEGER NOT NULL,
+
+    PRIMARY KEY (parameter_id, procedure_id),
+
+    CONSTRAINT fk_procedure_parameter_parameter
+        FOREIGN KEY (parameter_id)
+        REFERENCES `parameter` (parameter_id),
+
+    CONSTRAINT fk_procedure_parameter_procedure
+        FOREIGN KEY (procedure_id)
+        REFERENCES `procedure` (procedure_id)
+)
+
+-- GENE ONTOLOGY ANNOTATION
+
+CREATE TABLE IF NOT EXISTS GO_annotation (
+    annotation_id INTEGER UNSIGNED NOT NULL AUTO_INCREMENT,
+    GO_id VARCHAR(255) NOT NULL,
+    `relation` VARCHAR(255) NOT NULL,
+    evidence_code VARCHAR(255) NOT NULL,
+    with_from VARCHAR(255),
+    aspect VARCHAR(255) NOT NULL,
+    annotation_date DATE NOT NULL,
+    assigned_by VARCHAR(255) NOT NULL,
+    annotation_extension VARCHAR(255),
+    gene_product_form_ID VARCHAR(255),
+
+    PRIMARY KEY (annotation_id)
+)
+
+CREATE TABLE IF NOT EXISTS gene_ontology (
+    source_db VARCHAR(255) NOT NULL,
+    protein_accession VARCHAR(255) NOT NULL,
+    gene_symbol VARCHAR(255) NOT NULL,
+    relationship_to_GO_terms VARCHAR(255) NOT NULL,
+    GO_id VARCHAR(255) NOT NULL,
+    supporting_references VARCHAR(255) NOT NULL,
+    evidence_supporting_annotation VARCHAR(255) NOT NULL,
+    additional_evidence VARCHAR(255),
+    GO_category VARCHAR(255) NOT NULL,
+    protein_name VARCHAR(255) NOT NULL,
+    entity_type VARCHAR(255) NOT NULL,
+    taxon INTEGER NOT NULL,
+    synonyms VARCHAR(255) NOT NULL,
+    annotation_date DATE NOT NULL,
+    organisation_database_assigning_annotation VARCHAR(255) NOT NULL,
+    additional_biological_context VARCHAR(255),
+    isoform_or_modified_form VARCHAR(255),
+
+    PRIMARY KEY (protein_accession, GO_id),
+
+    CONSTRAINT fk_gene_ontology_mouse_gene
+        FOREIGN KEY (gene_symbol)
+        REFERENCES mouse_gene (gene_symbol)
+)
