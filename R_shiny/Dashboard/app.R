@@ -3,7 +3,9 @@ library(dplyr)
 library(ggplot2)
 library(plotly)
 
-#----- Importing data
+#----- Data Preparation
+
+##-- Data Preparation for task 1
 #remove all NA p values
 #assign NA values in group and parameter_stable_id into Unclassified and Not recorded
 #do log transformation for p values, set cap for p_value = 0 into to avoid infinity  
@@ -13,7 +15,7 @@ dat <- read.csv("Cleaned_analysis.csv", na.strings = c("", "NA")) %>%
          parameter_stable_id = coalesce(parameter_stable_id, "Not recorded"),
          log_p = -log10(pmax(p_value, 1e-85)))
 
-#significant threshold, based on IMPC guidelines
+#significant threshold
 threshold <- 0.0001   
 
 #short names so the labels fit under the plot
@@ -29,10 +31,15 @@ short_names <- c(
   "Unclassified"                               = "Unclassified"
 )
 
-## Assigning variables
+# Assigning variables
 groups <- names(short_names)
 n_groups <- length(groups)
 genes <- sort(unique(dat$gene_symbol))   
+
+
+##-- Data Preparation for task 3
+
+
 
 #------ Page Layout
 ui <- fluidPage(
@@ -66,16 +73,16 @@ server <- function(input, output, session) {
     filter(dat, gene_symbol == input$gene)  #filter data of only the selected genes
   })
   
-  #extract data from selected gene into variable called gene_data
-  #group the data by phenotype group
- 
+  
   output$plot1 <- renderPlotly({
+    #extract data from selected gene into variable called gene_data
+    #group the data by phenotype group
     #arrange parameter within each group alphabetically
     #create variable called position for each parameter using the formula : 
     # match(group,groups) - 0.5 + row_number / n+1. 
-    # ex: Blood is the first group, RBC is 2nd parameter in blood group
-    # there are 3 parameter in the blood group.  
-    # 1 - 0.5 + 2/4 = 1.00
+      # ex: Blood is the first group, RBC is 2nd parameter in blood group
+      # there are 3 parameter in the blood group.  
+      # 1 - 0.5 + 2/4 = 1.00
     # this allows 0.25 intervals between parameters
     #create variable called significant to store whether p value < 0.0001
     #create variable called info to store information to display during hover
