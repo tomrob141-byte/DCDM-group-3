@@ -114,7 +114,9 @@ h3("1. Phenotype scores for a knockout mouse"),
   tags$ul(
     tags$li("Unclassified = genes with a parameter description but no associated parameter_id. 
             Interpret their phenotype context with caution, 
-            as they cannot be reliably assigned to a specific phenotype group")
+            as they cannot be reliably assigned to a specific phenotype group"),
+    tags$li("Per IMPC guideline, a p-value displayed as 0 should be interpreted 
+            as numerically or display-limited, rather than as an exact mathematical zero")
     ),  
 
   plotlyOutput("plot1", height = "500px"),
@@ -129,7 +131,9 @@ h3("2. All knockout mice for a selected phenotype"),
     tags$li("Select 'All groups' to display all matching parameter name regardless of group"),
     tags$li("Unclassified = genes with a parameter description but no associated parameter_id. 
             Interpret their phenotype context with caution, 
-            as they cannot be reliably assigned to a specific phenotype group")    
+            as they cannot be reliably assigned to a specific phenotype group"),
+    tags$li("Per IMPC guideline, a p-value displayed as 0 should be interpreted 
+            as numerically or display-limited, rather than as an exact mathematical zero")
     ),
 
   #create selection for all groups
@@ -148,7 +152,7 @@ h3("2. All knockout mice for a selected phenotype"),
       tableOutput("table2")),
   hr(),
   
-h3("3. Genes with similar patterns of significant phenotypes"),
+h3("3. Gene clusters by phenotype group profile"),
 tags$ul(
   tags$li("Genes were clustered by the proportion of significant results per phenotype group."),
   tags$li("Genes were included if they had at least one parameter with a statistically significant result (p < 0.0001) within that group."),
@@ -235,6 +239,8 @@ server <- function(input, output, session) {
     selected_data() %>%
       arrange(p_value) %>%                      # smallest p-value first
       transmute("Rank" = row_number(),
+                "Gene accession ID" = gene_accession_id,
+                "Analysis ID" = analysis_id,
                 "Significant" = ifelse(p_value < threshold, "Yes", "No"),
                 "p-value" = sprintf("%.3g", p_value),
                 "Parameter" = parameter_name,
@@ -243,7 +249,8 @@ server <- function(input, output, session) {
                 "Procedure" = suffix_desc,
                 "Allele" = allele_symbol,
                 "Strain" = strain_name,
-                "Life stage" = mouse_life_stage)
+                "Life stage" = mouse_life_stage,
+                across(starts_with("lacz_")))
     #striped alternates row background colors
     #hover highlights a row when mouse pointer moves over it 
     #na = "Not recorde" displayes "Not recorded" whenever a value is missing
@@ -307,6 +314,8 @@ server <- function(input, output, session) {
     phenotype_data() %>%
       arrange(p_value) %>%                      # smallest p-value first
       transmute(Rank = row_number(),
+                "Gene accession ID" = gene_accession_id,
+                "Analysis ID" = analysis_id,
                 Significant = ifelse(p_value < threshold, "Yes", "No"),
                 "p-value" = sprintf("%.3g", p_value),
                 Gene = gene_symbol,
@@ -314,7 +323,8 @@ server <- function(input, output, session) {
                 "Stable ID" = parameter_stable_id,
                 Allele = allele_symbol,
                 Strain = strain_name,
-                "Life stage" = mouse_life_stage)
+                "Life stage" = mouse_life_stage,
+                across(starts_with("lacz_")))
   }, striped = TRUE, hover = TRUE, na = "Not recorded")
   
 ##Task 3
