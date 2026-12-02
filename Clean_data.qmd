@@ -16,7 +16,7 @@ disease : Disease information data frame
 
 ***Steps*** ***for each dataset***
 
-1\. Correct any eronous data format on each data column\
+1\. Correct any erroneous data format on each data column\
 2. Correct appropriate duplicates\
 3. Visualize missing data\
 4. Handle missing data\
@@ -67,7 +67,7 @@ bespoke <- precleaned_bespoke
 
 ## Data Cleaning -Main Data
 
-### 1. Correct eronous data format
+### 1. Correct erroneous data format
 
 *refer to SOP for expected values or data format*
 
@@ -200,7 +200,7 @@ comparison <- data %>%
   filter(!gene_symbol %in% ref_genesymbol$`Marker Symbol`)
 
 ###still hundreds of non-uniform forms of misspelling
-### cleaning proof to be too tiresome, will resolve to replacing all gene symbols based on MGI Accesion id
+### cleaning is impossible without reference, will resolve to replacing all gene symbols based on MGI Accesion id
 }
 ```
 
@@ -880,6 +880,9 @@ write.csv(parameter, "./Cleaned_data/Cleaned_parameter.csv", row.names = FALSE)
 write.csv(procedure, "./Cleaned_data/Cleaned_procedure.csv", row.names = FALSE)
 write.csv(disease, "./Cleaned_data/Cleaned_disease.csv", row.names = FALSE)
 write.csv(bespoke, "./Cleaned_data/Cleaned_bespoke.csv", row.names= FALSE)
+
+
+load("./Cleaned_data/Cleaned_data.Rdata")
 
 View(data)
 View(parameter)
