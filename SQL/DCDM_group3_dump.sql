@@ -31,7 +31,7 @@ CREATE TABLE `allele` (
   KEY `idx_allele_symbol` (`allele_symbol`),
   KEY `fk_allele_mouse_gene` (`gene_accession_id`),
   CONSTRAINT `fk_allele_mouse_gene` FOREIGN KEY (`gene_accession_id`) REFERENCES `mouse_gene` (`gene_accession_id`) ON DELETE RESTRICT
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 SET character_set_client = @saved_cs_client;
 
 --
@@ -4036,7 +4036,7 @@ CREATE TABLE `analysis` (
   CONSTRAINT `fk_analysis_mouse_gene` FOREIGN KEY (`gene_accession_id`) REFERENCES `mouse_gene` (`gene_accession_id`) ON DELETE RESTRICT,
   CONSTRAINT `fk_analysis_parameter` FOREIGN KEY (`parameter_stable_id`) REFERENCES `parameter_table` (`parameterId`) ON DELETE SET NULL,
   CONSTRAINT `fk_analysis_strain` FOREIGN KEY (`strain_id`) REFERENCES `strain` (`strain_id`) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 SET character_set_client = @saved_cs_client;
 
 --
@@ -31657,7 +31657,7 @@ CREATE TABLE `analysis_lacz` (
   CONSTRAINT `fk_lacz_analysis` FOREIGN KEY (`analysis_id`) REFERENCES `analysis` (`analysis_id`) ON DELETE CASCADE,
   CONSTRAINT `fk_lacz_expression` FOREIGN KEY (`expression_id`) REFERENCES `expression` (`expression_id`) ON DELETE SET NULL,
   CONSTRAINT `fk_lacz_tissue` FOREIGN KEY (`tissue_id`) REFERENCES `tissue` (`tissue_id`) ON DELETE RESTRICT
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 SET character_set_client = @saved_cs_client;
 
 --
@@ -335136,7 +335136,7 @@ CREATE TABLE `disease` (
   `DO_id` varchar(255) NOT NULL,
   `DO_term` varchar(255) NOT NULL,
   PRIMARY KEY (`DO_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 SET character_set_client = @saved_cs_client;
 
 --
@@ -340895,7 +340895,7 @@ CREATE TABLE `disease_genotype` (
   KEY `fk_genotype_disease` (`DO_id`),
   CONSTRAINT `fk_genotype_disease` FOREIGN KEY (`DO_id`) REFERENCES `disease` (`DO_id`) ON DELETE CASCADE,
   CONSTRAINT `fk_genotype_human_gene` FOREIGN KEY (`HGNC_id`) REFERENCES `human_gene` (`HGNC_id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 SET character_set_client = @saved_cs_client;
 
 --
@@ -478982,7 +478982,7 @@ CREATE TABLE `expression` (
   `expression_id` int NOT NULL AUTO_INCREMENT,
   `expression_type` varchar(255) NOT NULL,
   PRIMARY KEY (`expression_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 SET character_set_client = @saved_cs_client;
 
 --
@@ -479016,7 +479016,7 @@ CREATE TABLE `gene_disease` (
   KEY `fk_gene_disease_disease` (`DOID`),
   CONSTRAINT `fk_gene_disease_disease` FOREIGN KEY (`DOID`) REFERENCES `disease` (`DO_id`) ON DELETE CASCADE,
   CONSTRAINT `fk_gene_disease_human_gene` FOREIGN KEY (`HGNC_id`) REFERENCES `human_gene` (`HGNC_id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 SET character_set_client = @saved_cs_client;
 
 --
@@ -492974,7 +492974,7 @@ CREATE TABLE `gene_ontology` (
   KEY `fk_gene_ontology_mouse_gene` (`gene_symbol`),
   KEY `idx_gene_ontology_GO_id` (`GO_id`),
   CONSTRAINT `fk_gene_ontology_mouse_gene` FOREIGN KEY (`gene_symbol`) REFERENCES `mouse_gene` (`gene_symbol`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 SET character_set_client = @saved_cs_client;
 
 --
@@ -565449,7 +565449,7 @@ CREATE TABLE `human_gene` (
   PRIMARY KEY (`HGNC_id`),
   KEY `fk_human_gene_mouse_gene` (`gene_accession_id`),
   CONSTRAINT `fk_human_gene_mouse_gene` FOREIGN KEY (`gene_accession_id`) REFERENCES `mouse_gene` (`gene_accession_id`) ON DELETE RESTRICT
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 SET character_set_client = @saved_cs_client;
 
 --
@@ -570468,7 +570468,7 @@ CREATE TABLE `lifestage` (
   `life_stage_id` int NOT NULL AUTO_INCREMENT,
   `life_stage_name` varchar(255) NOT NULL,
   PRIMARY KEY (`life_stage_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 SET character_set_client = @saved_cs_client;
 
 --
@@ -570504,7 +570504,7 @@ CREATE TABLE `mouse_gene` (
   `gene_symbol` varchar(255) NOT NULL,
   PRIMARY KEY (`gene_accession_id`),
   UNIQUE KEY `uq_mouse_gene_symbol` (`gene_symbol`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 SET character_set_client = @saved_cs_client;
 
 --
@@ -579014,7 +579014,7 @@ CREATE TABLE `parameter_group_details` (
   `group_name` varchar(255) NOT NULL,
   `description` varchar(255) DEFAULT NULL,
   PRIMARY KEY (`group_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 SET character_set_client = @saved_cs_client;
 
 --
@@ -579054,7 +579054,7 @@ CREATE TABLE `parameter_groups` (
   KEY `fk_parameter_groups_parameter` (`parameterId`),
   CONSTRAINT `fk_parameter_groups_details` FOREIGN KEY (`group_id`) REFERENCES `parameter_group_details` (`group_id`) ON DELETE RESTRICT,
   CONSTRAINT `fk_parameter_groups_parameter` FOREIGN KEY (`parameterId`) REFERENCES `parameter_table` (`parameterId`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 SET character_set_client = @saved_cs_client;
 
 --
@@ -583746,7 +583746,7 @@ CREATE TABLE `parameter_table` (
   PRIMARY KEY (`parameterId`),
   KEY `procedure_id` (`procedure_id`),
   CONSTRAINT `parameter_table_ibfk_1` FOREIGN KEY (`procedure_id`) REFERENCES `procedure_table` (`procedure_id`) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 SET character_set_client = @saved_cs_client;
 
 --
@@ -588432,7 +588432,7 @@ CREATE TABLE `procedure_table` (
   `proc_desc` text,
   `isMandatory` varchar(255) DEFAULT NULL,
   PRIMARY KEY (`procedure_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 SET character_set_client = @saved_cs_client;
 
 --
@@ -588510,7 +588510,7 @@ CREATE TABLE `strain` (
   `strain_id` int NOT NULL AUTO_INCREMENT,
   `strain_name` varchar(255) NOT NULL,
   PRIMARY KEY (`strain_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 SET character_set_client = @saved_cs_client;
 
 --
@@ -588546,7 +588546,7 @@ CREATE TABLE `tissue` (
   `tissue_id` int NOT NULL AUTO_INCREMENT,
   `tissue_name` varchar(255) NOT NULL,
   PRIMARY KEY (`tissue_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 SET character_set_client = @saved_cs_client;
 
 --
